@@ -1,0 +1,68 @@
+DRYDOCK_DATA=/tmp/dd-f03-http-yKdzcE
+uvicorn_pid=12121
+server_ready=1
+login_POST_status=303 (期望 303)
+[1_进坞申请] GET /dock-intake status=200 bytes=1464 文案[未排坞详情（禁测厚闸）]={HIT} 面板[unberthed-table]={HIT}
+[2_船体测厚] GET /hull-thickness status=200 bytes=1475 文案[未排坞禁测厚详情]={HIT} 面板[unmeasurable-table]={HIT}
+[3_船名册] GET /ships status=200 bytes=1451 文案[未排坞禁测厚明细]={HIT} 面板[unberthed-table]={HIT}
+[4_修复工单] GET /repair-orders status=200 bytes=1319 文案[无]={-} 面板[无]={-}
+[5_适航放行证] GET /seaworth-cert status=200 bytes=1325 文案[无]={-} 面板[无]={-}
+----- GET /api/occupancy/reconcile -----
+{
+    "items": [
+        {
+            "ship_id": 1,
+            "ship_name": "海岚号",
+            "measurable": true,
+            "gate_state": "已排坞可测厚",
+            "occupancy_key": "1:2:2号坞位",
+            "berth_key": "2号坞位",
+            "legacy_formal_readings": 0,
+            "fake_green": false,
+            "replayable": false
+        },
+        {
+            "ship_id": 2,
+            "ship_name": "远航十八",
+            "measurable": false,
+            "gate_state": "未排坞禁测厚",
+            "occupancy_key": null,
+            "berth_key": null,
+            "legacy_formal_readings": 0,
+            "fake_green": false,
+            "replayable": false
+        },
+        {
+            "ship_id": 3,
+            "ship_name": "浙甬运7",
+            "measurable": false,
+            "gate_state": "未排坞禁测厚",
+            "occupancy_key": null,
+            "berth_key": null,
+            "legacy_formal_readings": 1,
+            "fake_green": true,
+            "replayable": false
+        },
+        {
+            "ship_id": 4,
+            "ship_name": "恒岳粮运",
+            "measurable": false,
+            "gate_state": "未排坞禁测厚",
+            "occupancy_key": null,
+            "berth_key": null,
+            "legacy_formal_readings": 0,
+            "fake_green": false,
+            "replayable": false
+        }
+    ]
+}
+----- POST /api/thickness ship3（未排坞，期望 400）-----
+{"error":"未排坞禁测厚：船舶 3 无活动坞位占用边，禁止写正式测厚"}
+HTTP_STATUS=400
+----- POST /api/thickness ship1（海岚号已排坞2号坞位，期望 201）-----
+{"ok":true,"item":{"id":4,"ship_id":1,"zone_code":"D-HTTP-OK","plate_side":"底板","reading_mm":10.6,"min_allow_mm":9.0,"gauge_serial":"","taken_at":"2026-12-02 01:22:00","measured_by":"dispatcher","verdict":"合格","occupancy_key":"1:2:2号坞位","berth_key":"2号坞位","gate_state":"已排坞可测厚"}}
+HTTP_STATUS=201
+----- observer 只读写（期望 403）-----
+{"ok":false,"error":"只读账号不可改写库"}
+HTTP_STATUS=403
+HTTP_FIVE_PAGES_PASS=5/5

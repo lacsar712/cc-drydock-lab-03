@@ -1,0 +1,201 @@
+{
+  "routes": {
+    "/api/ships": {
+      "items": [
+        {
+          "id": 4,
+          "imo_code": "9022881",
+          "ship_name": "恒岳粮运",
+          "ship_type": "散货船",
+          "gross_tonnage": 36500.0,
+          "flag_state": "利比里亚",
+          "dock_status": "扣留复核",
+          "last_drydock_at": "2026-05-09 01:30:00",
+          "notes": "坞检台种子",
+          "created_at": "2026-05-04 01:30:00",
+          "thickness_gate": "未排坞禁测厚"
+        },
+        {
+          "id": 3,
+          "imo_code": "9311444",
+          "ship_name": "浙甬运7",
+          "ship_type": "多用途",
+          "gross_tonnage": 12600.0,
+          "flag_state": "中国",
+          "dock_status": "适航待证",
+          "last_drydock_at": "2026-04-25 17:30:00",
+          "notes": "坞检台种子",
+          "created_at": "2026-05-04 01:30:00",
+          "thickness_gate": "未排坞禁测厚"
+        },
+        {
+          "id": 1,
+          "imo_code": "9870123",
+          "ship_name": "海岚号",
+          "ship_type": "散货船",
+          "gross_tonnage": 58200.0,
+          "flag_state": "中国",
+          "dock_status": "坞内检修",
+          "last_drydock_at": "2026-05-07 09:30:00",
+          "notes": "坞检台种子",
+          "created_at": "2026-05-04 01:30:00",
+          "thickness_gate": "已排坞可测厚"
+        },
+        {
+          "id": 2,
+          "imo_code": "9456677",
+          "ship_name": "远航十八",
+          "ship_type": "油化船",
+          "gross_tonnage": 42800.0,
+          "flag_state": "巴拿马",
+          "dock_status": "在港待坞",
+          "last_drydock_at": null,
+          "notes": "坞检台种子",
+          "created_at": "2026-05-04 01:30:00",
+          "thickness_gate": "未排坞禁测厚"
+        }
+      ]
+    },
+    "/api/dock-applications": {
+      "items": [
+        {
+          "id": 2,
+          "ship_id": 1,
+          "apply_no": "DA-2026-044",
+          "planned_berth": "2号坞位",
+          "planned_start": "2026-05-09 09:30:00",
+          "planned_end": "2026-05-17 09:30:00",
+          "priority": "紧急",
+          "status": "进坞中",
+          "applicant": "dispatcher",
+          "created_at": "2026-05-10 09:30:00",
+          "ship_name": "海岚号",
+          "imo_code": "9870123"
+        },
+        {
+          "id": 1,
+          "ship_id": 2,
+          "apply_no": "DA-2026-051",
+          "planned_berth": "3号坞位",
+          "planned_start": "2026-05-13 09:30:00",
+          "planned_end": "2026-05-22 09:30:00",
+          "priority": "高",
+          "status": "待排坞",
+          "applicant": "dispatcher",
+          "created_at": "2026-05-10 09:30:00",
+          "ship_name": "远航十八",
+          "imo_code": "9456677"
+        }
+      ],
+      "unberthed": [
+        {
+          "id": 4,
+          "imo_code": "9022881",
+          "ship_name": "恒岳粮运",
+          "ship_type": "散货船",
+          "gross_tonnage": 36500.0,
+          "flag_state": "利比里亚",
+          "dock_status": "扣留复核",
+          "last_drydock_at": "2026-05-09 01:30:00",
+          "notes": "坞检台种子",
+          "created_at": "2026-05-04 01:30:00",
+          "thickness_gate": "未排坞禁测厚"
+        },
+        {
+          "id": 3,
+          "imo_code": "9311444",
+          "ship_name": "浙甬运7",
+          "ship_type": "多用途",
+          "gross_tonnage": 12600.0,
+          "flag_state": "中国",
+          "dock_status": "适航待证",
+          "last_drydock_at": "2026-04-25 17:30:00",
+          "notes": "坞检台种子",
+          "created_at": "2026-05-04 01:30:00",
+          "thickness_gate": "未排坞禁测厚"
+        },
+        {
+          "id": 2,
+          "imo_code": "9456677",
+          "ship_name": "远航十八",
+          "ship_type": "油化船",
+          "gross_tonnage": 42800.0,
+          "flag_state": "巴拿马",
+          "dock_status": "在港待坞",
+          "last_drydock_at": null,
+          "notes": "坞检台种子",
+          "created_at": "2026-05-04 01:30:00",
+          "thickness_gate": "未排坞禁测厚"
+        }
+      ]
+    },
+    "/api/thickness": {
+      "items": [
+        {
+          "id": 2,
+          "ship_id": 1,
+          "zone_code": "B-STB-14",
+          "plate_side": "右舷",
+          "reading_mm": 12.8,
+          "min_allow_mm": 10.0,
+          "gauge_serial": "UT-4412",
+          "taken_at": "2026-05-11 15:30:00",
+          "measured_by": "dispatcher",
+          "verdict": "合格",
+          "occupancy_key": "1:2:2号坞位",
+          "berth_key": "2号坞位",
+          "gate_state": "已排坞可测厚",
+          "ship_name": "海岚号",
+          "imo_code": "9870123",
+          "edge_occupancy_key": "1:2:2号坞位",
+          "edge_berth_key": "2号坞位"
+        },
+        {
+          "id": 1,
+          "ship_id": 1,
+          "zone_code": "B-PORT-14",
+          "plate_side": "左舷",
+          "reading_mm": 11.2,
+          "min_allow_mm": 10.0,
+          "gauge_serial": "UT-4412",
+          "taken_at": "2026-05-11 13:30:00",
+          "measured_by": "dispatcher",
+          "verdict": "临界",
+          "occupancy_key": "1:2:2号坞位",
+          "berth_key": "2号坞位",
+          "gate_state": "已排坞可测厚",
+          "ship_name": "海岚号",
+          "imo_code": "9870123",
+          "edge_occupancy_key": "1:2:2号坞位",
+          "edge_berth_key": "2号坞位"
+        }
+      ],
+      "unmeasurable": [
+        {
+          "id": 3,
+          "ship_id": 3,
+          "ship_name": "浙甬运7",
+          "zone_code": "D-BOT-03",
+          "plate_side": "底板",
+          "reading_mm": 8.6,
+          "min_allow_mm": 9.0,
+          "taken_at": "2026-05-12 04:30:00",
+          "measured_by": "dispatcher",
+          "occupancy_key": null,
+          "berth_key": null,
+          "gate_state": "未排坞禁测厚",
+          "shadow_reason": "占用边三键核验未命中"
+        }
+      ],
+      "alerts": [
+        {
+          "ship_name": "海岚号",
+          "zone_code": "B-PORT-14",
+          "reading_mm": 11.2,
+          "min_allow_mm": 10.0,
+          "verdict": "临界"
+        }
+      ]
+    }
+  }
+}

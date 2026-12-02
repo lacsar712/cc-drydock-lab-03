@@ -47,8 +47,34 @@ CREATE TABLE IF NOT EXISTS thickness_readings (
     gauge_serial TEXT,
     taken_at TEXT NOT NULL,
     measured_by TEXT NOT NULL,
-    verdict TEXT NOT NULL
+    verdict TEXT NOT NULL,
+    occupancy_key TEXT,
+    berth_key TEXT,
+    gate_state TEXT NOT NULL DEFAULT '未排坞禁测厚'
 );
+
+CREATE TABLE IF NOT EXISTS dock_occupancy_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ship_id INTEGER NOT NULL REFERENCES ships(id),
+    app_id INTEGER NOT NULL REFERENCES dock_applications(id),
+    berth_key TEXT NOT NULL,
+    occupancy_key TEXT NOT NULL UNIQUE,
+    gate_state TEXT NOT NULL DEFAULT '已排坞可测厚',
+    sealed_at TEXT NOT NULL,
+    released_at TEXT,
+    replay_locked INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_dock_occ_active_berth
+    ON dock_occupancy_snapshots(berth_key) WHERE released_at IS NULL;
+
+CREATE TRIGGER IF NOT EXISTS trg_dock_occ_no_replay
+BEFORE UPDATE OF occupancy_key, berth_key, app_id, ship_id, sealed_at
+ON dock_occupancy_snapshots
+WHEN OLD.replay_locked = 1
+BEGIN
+    SELECT RAISE(ABORT, '坞检快照已封存，拒绝回刷');
+END;
 
 CREATE TABLE IF NOT EXISTS defect_grades (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -133,9 +159,10 @@ def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
 @contextmanager
 def connect() -> Iterator[sqlite3.Connection]:
     ensure_data_dir()
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(DB_PATH), timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 15000")
     try:
         yield conn
         conn.commit()
@@ -148,7 +175,27 @@ def connect() -> Iterator[sqlite3.Connection]:
 
 def init_schema() -> None:
     with connect() as conn:
+        conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(SCHEMA_SQL)
+        _migrate_thickness_columns(conn)
+
+
+def _column_names(conn: sqlite3.Connection, table: str) -> set[str]:
+    cur = conn.execute(f"PRAGMA table_info({table})")
+    return {str(row["name"]) for row in cur.fetchall()}
+
+
+def _migrate_thickness_columns(conn: sqlite3.Connection) -> None:
+    """旧库补列；缺省闸态取「未排坞禁测厚」，避免历史行被洗成可测. """
+    cols = _column_names(conn, "thickness_readings")
+    additions = {
+        "occupancy_key": "TEXT",
+        "berth_key": "TEXT",
+        "gate_state": "TEXT NOT NULL DEFAULT '未排坞禁测厚'",
+    }
+    for name, ddl in additions.items():
+        if name not in cols:
+            conn.execute(f"ALTER TABLE thickness_readings ADD COLUMN {name} {ddl}")
 
 
 def fetch_all(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> list[dict[str, Any]]:

@@ -1,0 +1,176 @@
+{
+  "pages": [
+    {
+      "label": "1_进坞申请",
+      "path": "/dock-intake",
+      "status": 200,
+      "bytes": 1464,
+      "浙甬运7_页面可见": false,
+      "面板id": "unberthed-table",
+      "面板存在": true,
+      "切口文案": "未排坞详情（禁测厚闸）",
+      "文案存在": true,
+      "js_asset": "frontend/js/pages/dock_intake.js",
+      "js_target": "unberthed-table",
+      "js_target_wired": true,
+      "js_key_wired": true
+    },
+    {
+      "label": "2_船体测厚",
+      "path": "/hull-thickness",
+      "status": 200,
+      "bytes": 1475,
+      "浙甬运7_页面可见": false,
+      "面板id": "unmeasurable-table",
+      "面板存在": true,
+      "切口文案": "未排坞禁测厚详情",
+      "文案存在": true,
+      "js_asset": "frontend/js/pages/hull_thickness.js",
+      "js_target": "unmeasurable-table",
+      "js_target_wired": true,
+      "js_key_wired": true
+    },
+    {
+      "label": "3_船名册",
+      "path": "/ships",
+      "status": 200,
+      "bytes": 1451,
+      "浙甬运7_页面可见": false,
+      "面板id": "unberthed-table",
+      "面板存在": true,
+      "js_asset": "frontend/js/pages/ships.js",
+      "js_target": "unberthed-table",
+      "js_target_wired": true,
+      "js_key_wired": true
+    },
+    {
+      "label": "4_修复工单",
+      "path": "/repair-orders",
+      "status": 200,
+      "bytes": 1319,
+      "浙甬运7_页面可见": false
+    },
+    {
+      "label": "5_适航放行证",
+      "path": "/seaworth-cert",
+      "status": 200,
+      "bytes": 1325,
+      "浙甬运7_页面可见": false
+    }
+  ],
+  "api": {
+    "dock_unberthed_names": [
+      "恒岳粮运",
+      "浙甬运7",
+      "远航十八"
+    ],
+    "thickness_items_ship_ids": [
+      1
+    ],
+    "thickness_unmeasurable": [
+      {
+        "ship": "浙甬运7",
+        "zone": "D-BOT-03",
+        "gate": "未排坞禁测厚",
+        "reason": "占用边三键核验未命中"
+      }
+    ],
+    "ship3_thickness_gate": "未排坞禁测厚",
+    "repair_orders_count": 1,
+    "certificates_count": 3
+  },
+  "reconcile": {
+    "items": [
+      {
+        "ship_id": 1,
+        "ship_name": "海岚号",
+        "measurable": true,
+        "gate_state": "已排坞可测厚",
+        "occupancy_key": "1:2:2号坞位",
+        "berth_key": "2号坞位",
+        "legacy_formal_readings": 0,
+        "fake_green": false,
+        "replayable": false
+      },
+      {
+        "ship_id": 2,
+        "ship_name": "远航十八",
+        "measurable": false,
+        "gate_state": "未排坞禁测厚",
+        "occupancy_key": null,
+        "berth_key": null,
+        "legacy_formal_readings": 0,
+        "fake_green": false,
+        "replayable": false
+      },
+      {
+        "ship_id": 3,
+        "ship_name": "浙甬运7",
+        "measurable": false,
+        "gate_state": "未排坞禁测厚",
+        "occupancy_key": null,
+        "berth_key": null,
+        "legacy_formal_readings": 1,
+        "fake_green": true,
+        "replayable": false
+      },
+      {
+        "ship_id": 4,
+        "ship_name": "恒岳粮运",
+        "measurable": false,
+        "gate_state": "未排坞禁测厚",
+        "occupancy_key": null,
+        "berth_key": null,
+        "legacy_formal_readings": 0,
+        "fake_green": false,
+        "replayable": false
+      }
+    ]
+  },
+  "writes": {
+    "unberthed_post": {
+      "status": 400,
+      "body": {
+        "error": "未排坞禁测厚：船舶 3 无活动坞位占用边，禁止写正式测厚"
+      },
+      "formal_items_before": 0,
+      "formal_items_after": 0,
+      "formal_zero_increase": true
+    },
+    "berthed_post": {
+      "status": 201,
+      "gate": "已排坞可测厚",
+      "key": "1:2:2号坞位"
+    },
+    "observer_post": {
+      "status": 403
+    }
+  },
+  "login_status": 303,
+  "checks": {
+    "五页全200": true,
+    "进坞页壳含未排坞表且JS接线": true,
+    "测厚页壳含偷写影表且JS接线": true,
+    "船名册壳含未排坞表且测厚闸列接线": true,
+    "浙甬运7在未排坞名单": true,
+    "正式读集合不含ship3": true,
+    "影子对账ship3假绿标记": true,
+    "未排坞写400且正式零增": true,
+    "已排坞同键写201": true,
+    "observer写403": true
+  },
+  "all_pass": true
+}
+
+===== 收工五页依次核 03 切口 判定 =====
+[PASS] 五页全200
+[PASS] 进坞页壳含未排坞表且JS接线
+[PASS] 测厚页壳含偷写影表且JS接线
+[PASS] 船名册壳含未排坞表且测厚闸列接线
+[PASS] 浙甬运7在未排坞名单
+[PASS] 正式读集合不含ship3
+[PASS] 影子对账ship3假绿标记
+[PASS] 未排坞写400且正式零增
+[PASS] 已排坞同键写201
+[PASS] observer写403
+ALL_PASS=True

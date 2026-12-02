@@ -1,0 +1,39 @@
+================================================================
+drydock-03 · 未排坞禁测厚闸 — 首轮复现红灯证据（改码前）
+夹具键：未排坞位写正式测厚
+命令：/tmp/ddvenv/bin/python -m pytest tests/test_dd_f03_a.py tests/test_dd_f03_b.py tests/test_dd_f03_c.py tests/test_dd_f03_chain.py -q
+时间：2026-12-01（首轮实现前）
+================================================================
+
+事故面断言（先出）：
+  tests/test_dd_f03_a.py::test_未排坞位写正式测厚_事故面先出 PASSED
+  —— 浙甬运7(ship_id=3) dock_applications=0，thickness_readings>=1（D-BOT-03）
+
+红灯摘要（6 failed, 1 passed in 30.48s）：
+
+FAILED tests/test_dd_f03_a.py::test_未排坞禁测厚_正式行零增 - Failed: DID NOT RAISE <class 'ValueError'>
+  （现状：hull_thickness.record_reading 对未排坞船无条件 INSERT 正式行）
+
+FAILED tests/test_dd_f03_b.py::test_未排坞偷写影_不进正式可测集合 - AssertionError:
+  assert [{'id': 3, 'ship_id': 3, 'zone_code': 'D-BOT-03', ...}] == []
+  （现状：正式读集合把浙甬运7偷写影当正式测厚返回 —— 假绿）
+
+FAILED tests/test_dd_f03_b.py::test_对账不得把偷写影标假绿
+  ModuleNotFoundError: No module named 'services.occupancy_gate'
+
+FAILED tests/test_dd_f03_b.py::test_未排坞详情_浙甬运7可见
+  ImportError: cannot import name 'list_unmeasurable_details' from 'services.hull_thickness'
+
+FAILED tests/test_dd_f03_c.py::test_同坞位排坞测厚_不得静默互盖
+  ModuleNotFoundError: No module named 'services.occupancy_gate'
+  （现状：dock_intake.advance_application 只改状态，无占用边/同键锁；
+    排坞与测厚同刻可双成功并互盖）
+
+FAILED tests/test_dd_f03_chain.py::test_五页链路_03切口
+  ImportError: cannot import name 'list_unmeasurable_details'
+
+--------------------------------------------------------------------------------
+结论：事故面已由夹具「未排坞位写正式测厚」打出，三个失败测（甲正式写口 /
+乙占用旁路假绿 / 争用同坞位）均为红。见红后才开始接线
+「未排坞禁测厚闸」（快照边形态）。
+================================================================

@@ -1,0 +1,115 @@
+
+========== 渲染核验：1_进坞申请 (/dock-intake) ==========
+[PASS] 页面注册了 DOMContentLoaded 渲染入口
+[PASS] 页面脚本无异常
+--- 表 unberthed-table 渲染文本（截断）---
+船名
+IMO
+坞状态
+测厚闸
+恒岳粮运
+9022881
+扣留复核
+未排坞禁测厚
+浙甬运7
+9311444
+适航待证
+未排坞禁测厚
+[PASS] 1_进坞申请 · unberthed-table 上屏含「浙甬运7」
+[PASS] 1_进坞申请 · unberthed-table 上屏含「恒岳粮运」
+[PASS] 1_进坞申请 · unberthed-table 上屏含「远航十八」
+[PASS] 1_进坞申请 · unberthed-table 上屏含「未排坞禁测厚」
+[PASS] 1_进坞申请 · unberthed-table 上屏含「测厚闸」
+--- 表 data-table 渲染文本（截断）---
+申请号
+船名
+计划坞位
+状态
+优先级
+DA-2026-044
+海岚号
+2号坞位
+进坞中
+紧急
+DA-2026-051
+远航十八
+[PASS] 1_进坞申请 · data-table 上屏含「申请号」
+[PASS] 1_进坞申请 · data-table 上屏含「船名」
+[PASS] 1_进坞申请 · data-table 上屏含「计划坞位」
+
+========== 渲染核验：2_船体测厚 (/hull-thickness) ==========
+[PASS] 页面注册了 DOMContentLoaded 渲染入口
+[PASS] 页面脚本无异常
+--- 表 unmeasurable-table 渲染文本（截断）---
+船名
+测区
+读数mm
+闸态
+影因
+浙甬运7
+D-BOT-03
+8.6
+未排坞禁测厚
+占用边三键核验未命中
+[PASS] 2_船体测厚 · unmeasurable-table 上屏含「浙甬运7」
+[PASS] 2_船体测厚 · unmeasurable-table 上屏含「D-BOT-03」
+[PASS] 2_船体测厚 · unmeasurable-table 上屏含「未排坞禁测厚」
+[PASS] 2_船体测厚 · unmeasurable-table 上屏含「占用边三键核验未命中」
+--- 表 data-table 渲染文本（截断）---
+船名
+测区
+读数mm
+最小允许
+判定
+海岚号
+B-STB-14
+12.8
+10
+合格
+海岚号
+B-PORT-14
+[PASS] 2_船体测厚 · data-table 上屏含「海岚号」
+[PASS] 2_船体测厚 · data-table 上屏含「B-PORT-14」
+[PASS] 2_船体测厚 · data-table 不得含「浙甬运7」（读口不并轨）
+[PASS] 2_船体测厚 · data-table 不得含「D-BOT-03」（读口不并轨）
+
+========== 渲染核验：3_船名册 (/ships) ==========
+[PASS] 页面注册了 DOMContentLoaded 渲染入口
+[PASS] 页面脚本无异常
+--- 表 unberthed-table 渲染文本（截断）---
+船名
+坞状态
+闸态
+恒岳粮运
+扣留复核
+未排坞禁测厚
+浙甬运7
+适航待证
+未排坞禁测厚
+远航十八
+在港待坞
+未排坞禁测厚
+[PASS] 3_船名册 · unberthed-table 上屏含「浙甬运7」
+[PASS] 3_船名册 · unberthed-table 上屏含「未排坞禁测厚」
+[PASS] 3_船名册 · unberthed-table 上屏含「闸态」
+--- 表 data-table 渲染文本（截断）---
+船名
+IMO
+类型
+坞修状态
+测厚闸
+总吨
+恒岳粮运
+9022881
+散货船
+扣留复核
+未排坞禁测厚
+36500
+[PASS] 3_船名册 · data-table 上屏含「测厚闸」
+[PASS] 3_船名册 · data-table 上屏含「浙甬运7」
+[PASS] 3_船名册 · data-table 上屏含「未排坞禁测厚」
+[PASS] 3_船名册 · data-table 上屏含「海岚号」
+[PASS] 3_船名册 · data-table 上屏含「已排坞可测厚」
+
+===== 前端渲染链路核验汇总 =====
+RENDER_ALL_PASS=true（浙甬运7 在进坞页/测厚页/船名册 03 切口表均真实渲染上屏）

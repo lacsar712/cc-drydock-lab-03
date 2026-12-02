@@ -64,8 +64,9 @@ def seed_data() -> None:
             (ship_ids[1], "DA-2026-051", "3号坞位", _ts(24), _ts(240), "高", "待排坞"),
             (ship_ids[0], "DA-2026-044", "2号坞位", _ts(-72), _ts(120), "紧急", "进坞中"),
         ]
+        app_ids: list[int] = []
         for ship_id, apply_no, berth, start, end, pri, status in apps:
-            execute(
+            aid = execute(
                 conn,
                 """
                 INSERT INTO dock_applications
@@ -75,11 +76,27 @@ def seed_data() -> None:
                 """,
                 (ship_id, apply_no, berth, start, end, pri, status, "dispatcher", _ts(-48)),
             )
+            app_ids.append(aid)
+
+        # 已排坞可测厚：为进坞中的申请封存占用边（主能力快照表托管闸键）.
+        occupied_ship = ship_ids[0]
+        occupied_app = app_ids[1]
+        occupancy_key = f"{occupied_ship}:{occupied_app}:2号坞位"
+        execute(
+            conn,
+            """
+            INSERT INTO dock_occupancy_snapshots
+            (ship_id, app_id, berth_key, occupancy_key, gate_state, sealed_at, released_at, replay_locked)
+            VALUES (?, ?, ?, ?, ?, ?, NULL, 1)
+            """,
+            (occupied_ship, occupied_app, "2号坞位", occupancy_key, "已排坞可测厚", _ts(-70)),
+        )
 
         readings = [
-            (ship_ids[0], "B-PORT-14", "左舷", 11.2, 10.0, "UT-4412", _ts(-20), "dispatcher", "临界"),
-            (ship_ids[0], "B-STB-14", "右舷", 12.8, 10.0, "UT-4412", _ts(-18), "dispatcher", "合格"),
-            (ship_ids[2], "D-BOT-03", "底板", 8.6, 9.0, "UT-5510", _ts(-5), "dispatcher", "不合格"),
+            (ship_ids[0], "B-PORT-14", "左舷", 11.2, 10.0, "UT-4412", _ts(-20), "dispatcher", "临界", occupancy_key, "2号坞位", "已排坞可测厚"),
+            (ship_ids[0], "B-STB-14", "右舷", 12.8, 10.0, "UT-4412", _ts(-18), "dispatcher", "合格", occupancy_key, "2号坞位", "已排坞可测厚"),
+            # 事故面：浙甬运7 未排坞却写入的正式测厚遗留行，无占用键.
+            (ship_ids[2], "D-BOT-03", "底板", 8.6, 9.0, "UT-5510", _ts(-5), "dispatcher", "不合格", None, None, "未排坞禁测厚"),
         ]
         reading_ids: list[int] = []
         for row in readings:
@@ -88,8 +105,8 @@ def seed_data() -> None:
                 """
                 INSERT INTO thickness_readings
                 (ship_id, zone_code, plate_side, reading_mm, min_allow_mm, gauge_serial,
-                 taken_at, measured_by, verdict)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 taken_at, measured_by, verdict, occupancy_key, berth_key, gate_state)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 row,
             )

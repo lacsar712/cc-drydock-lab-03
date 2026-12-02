@@ -5,8 +5,14 @@
   function loadRows() {
     return UI.apiGet("/api/dock-applications").then(function (payload) {
       var items = payload.items || [];
-      if (payload.alerts && payload.alerts.length) {
-        console.info(PAGE, "alerts", payload.alerts.length);
+      var unberthed = payload.unberthed || [];
+      if (unberthed.length) {
+        UI.renderTable("unberthed-table", [
+          { key: 'ship_name', label: '船名' },
+          { key: 'imo_code', label: 'IMO' },
+          { key: 'dock_status', label: '坞状态' },
+          { key: 'thickness_gate', label: '测厚闸' },
+        ], unberthed);
       }
       return items;
     });

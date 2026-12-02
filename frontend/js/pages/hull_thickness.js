@@ -5,8 +5,15 @@
   function loadRows() {
     return UI.apiGet("/api/thickness").then(function (payload) {
       var items = payload.items || [];
-      if (payload.alerts && payload.alerts.length) {
-        console.info(PAGE, "alerts", payload.alerts.length);
+      var unmeasurable = payload.unmeasurable || [];
+      if (unmeasurable.length) {
+        UI.renderTable("unmeasurable-table", [
+          { key: 'ship_name', label: '船名' },
+          { key: 'zone_code', label: '测区' },
+          { key: 'reading_mm', label: '读数mm' },
+          { key: 'gate_state', label: '闸态' },
+          { key: 'shadow_reason', label: '影因' },
+        ], unmeasurable);
       }
       return items;
     });

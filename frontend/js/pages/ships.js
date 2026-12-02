@@ -18,8 +18,19 @@
         { key: 'imo_code', label: 'IMO' },
         { key: 'ship_type', label: '类型' },
         { key: 'dock_status', label: '坞修状态' },
+        { key: 'thickness_gate', label: '测厚闸' },
         { key: 'gross_tonnage', label: '总吨' },
       ], items);
+      var unberthed = items.filter(function (row) {
+        return row.thickness_gate === "未排坞禁测厚";
+      });
+      if (unberthed.length) {
+        UI.renderTable("unberthed-table", [
+          { key: 'ship_name', label: '船名' },
+          { key: 'dock_status', label: '坞状态' },
+          { key: 'thickness_gate', label: '闸态' },
+        ], unberthed);
+      }
     }).catch(function (err) {
       UI.flash(err.message || "加载失败", true);
     });

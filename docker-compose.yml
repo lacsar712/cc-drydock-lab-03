@@ -3,7 +3,7 @@ services:
   drydock:
     build: ./backend
     container_name: cc-drydock-lab-drydock-03
-    ports: ["12920:12920"]
+    ports: ["12922:12920"]
     volumes:
       - drydock_sqlite:/data
       - ./frontend:/app/frontend:ro

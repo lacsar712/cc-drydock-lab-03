@@ -13,10 +13,23 @@ from services.defect_triage import confirm_defect, grade_defect, list_defects
 from services.detention_box import list_vault_items, place_in_vault, release_vault_item
 from services.dock_intake import advance_application, create_application, list_applications
 from services.exit_survey import complete_survey, create_survey, list_surveys
-from services.hull_thickness import list_readings, record_reading, thickness_alert_board
+from services.hull_thickness import (
+    list_readings,
+    list_unmeasurable_details,
+    record_reading,
+    thickness_alert_board,
+)
+from services.occupancy_gate import reconcile_occupancy
 from services.repair_ticket import close_work_order, list_work_orders, open_work_order
 from services.seaworth_cert import create_draft, issue_formal_from_draft, list_certificates
-from services.ship_registry import create_ship, get_ship, list_ships, ship_summary, update_ship_status
+from services.ship_registry import (
+    create_ship,
+    get_ship,
+    list_ships,
+    list_unberthed_ships,
+    ship_summary,
+    update_ship_status,
+)
 
 
 async def _parse_json(request: Request) -> dict[str, Any]:
@@ -61,14 +74,22 @@ async def ships_status(request: Request) -> JSONResponse:
         return denied
     ship_id = int(request.path_params["ship_id"])
     payload = await _parse_json(request)
-    row = update_ship_status(ship_id, payload.get("dock_status", ""), audit_actor(request))
+    try:
+        row = update_ship_status(ship_id, payload.get("dock_status", ""), audit_actor(request))
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
     return JSONResponse({"ok": True, "item": row})
 
 
 async def dock_list(request: Request) -> JSONResponse:
     ship_id = request.query_params.get("ship_id")
     sid = int(ship_id) if ship_id else None
-    return JSONResponse({"items": list_applications(sid)})
+    return JSONResponse(
+        {
+            "items": list_applications(sid),
+            "unberthed": list_unberthed_ships(),
+        }
+    )
 
 
 async def dock_create(request: Request) -> JSONResponse:
@@ -89,14 +110,22 @@ async def dock_advance(request: Request) -> JSONResponse:
         return denied
     app_id = int(request.path_params["app_id"])
     payload = await _parse_json(request)
-    row = advance_application(app_id, payload.get("status", ""), audit_actor(request))
+    try:
+        row = advance_application(app_id, payload.get("status", ""), audit_actor(request))
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
     return JSONResponse({"ok": True, "item": row})
-
 
 async def thickness_list(request: Request) -> JSONResponse:
     ship_id = request.query_params.get("ship_id")
     sid = int(ship_id) if ship_id else None
-    return JSONResponse({"items": list_readings(sid), "alerts": thickness_alert_board()})
+    return JSONResponse(
+        {
+            "items": list_readings(sid),
+            "unmeasurable": list_unmeasurable_details(sid),
+            "alerts": thickness_alert_board(),
+        }
+    )
 
 
 async def thickness_create(request: Request) -> JSONResponse:
@@ -104,8 +133,16 @@ async def thickness_create(request: Request) -> JSONResponse:
     if denied:
         return denied
     payload = await _parse_json(request)
-    row = record_reading(payload, audit_actor(request))
+    try:
+        row = record_reading(payload, audit_actor(request))
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
     return JSONResponse({"ok": True, "item": row}, status_code=201)
+
+
+async def occupancy_reconcile(request: Request) -> JSONResponse:
+    report = reconcile_occupancy()
+    return JSONResponse({"items": [report[k] for k in sorted(report)]})
 
 
 async def defects_list(request: Request) -> JSONResponse:
@@ -258,6 +295,7 @@ api_routes = [
     Route("/api/dock-applications/{app_id:int}/advance", dock_advance, methods=["POST"]),
     Route("/api/thickness", thickness_list, methods=["GET"]),
     Route("/api/thickness", thickness_create, methods=["POST"]),
+    Route("/api/occupancy/reconcile", occupancy_reconcile, methods=["GET"]),
     Route("/api/defects", defects_list, methods=["GET"]),
     Route("/api/defects", defects_create, methods=["POST"]),
     Route("/api/defects/{defect_id:int}/confirm", defects_confirm, methods=["POST"]),

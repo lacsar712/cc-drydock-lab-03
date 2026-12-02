@@ -1,0 +1,20 @@
+INFO:     Started server process [12121]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:12920 (Press CTRL+C to quit)
+INFO:     127.0.0.1:41540 - "GET /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41552 - "POST /login HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:41564 - "GET /dock-intake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41580 - "GET /hull-thickness HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41582 - "GET /ships HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41588 - "GET /repair-orders HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41590 - "GET /seaworth-cert HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41594 - "GET /api/occupancy/reconcile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41598 - "POST /api/thickness HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:41612 - "POST /api/thickness HTTP/1.1" 201 Created
+INFO:     127.0.0.1:41618 - "POST /login HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:41634 - "POST /api/thickness HTTP/1.1" 403 Forbidden
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [12121]
